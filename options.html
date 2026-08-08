@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Blank New Tab settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <form id="settings-form">
+        <section>
+          <div class="section-heading">
+            <div><h2>Weather</h2><p>Show current conditions in the top-right corner.</p></div>
+            <label class="switch"><input id="weather-enabled" type="checkbox"><span></span></label>
+          </div>
+          <div id="weather-fields" class="fields">
+            <label>City or place
+              <span class="city-input">
+                <input id="city" type="text" placeholder="e.g. London" autocomplete="off">
+                <button id="test-weather" class="test-button" type="button">Test</button>
+              </span>
+              <span id="weather-test-result" class="test-result" role="status"></span>
+            </label>
+            <label>Temperature
+              <select id="temperature-unit">
+                <option value="celsius">Celsius</option>
+                <option value="fahrenheit">Fahrenheit</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading"><div><h2>Background</h2><p>Choose an image from your computer.</p></div></div>
+          <div class="image-row">
+            <div id="preview" class="preview"><span>No image</span></div>
+            <div class="image-actions">
+              <label class="button">Choose image<input id="background-image" type="file" accept="image/*" hidden></label>
+              <button id="remove-image" class="button secondary" type="button">Remove</button>
+            </div>
+          </div>
+        </section>
+
+        <footer><span id="status" role="status"></span><button class="save" type="submit">Save settings</button></footer>
+      </form>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

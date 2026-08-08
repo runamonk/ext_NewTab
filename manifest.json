@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Blank New Tab",
+  "version": "1.0.0",
+  "description": "A quiet new tab page with optional weather and a personal background.",
+  "permissions": ["storage", "search"],
+  "host_permissions": [
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.open-meteo.com/*"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Blank New Tab settings"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
