@@ -9,6 +9,27 @@ const weatherCodes = {
   95: 'Thunderstorm', 96: 'Thunderstorm with hail', 99: 'Thunderstorm with hail'
 };
 
+const thunderCodes = new Set([95, 96, 99]);
+const rainCodes = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+
+function dualTemperature(value, unit) {
+  const isFahrenheit = unit === '°F';
+  const otherValue = isFahrenheit ? (value - 32) * 5 / 9 : value * 9 / 5 + 32;
+  return `${Math.round(value)}${unit} / ${Math.round(otherValue)}${isFahrenheit ? '°C' : '°F'}`;
+}
+
+function dailySummary(data) {
+  if (!data.daily) return weatherCodes[data.current.weather_code] ?? 'Current weather';
+  const dailyCode = data.daily.weather_code?.[0];
+  const hourlyCodes = data.hourly?.weather_code || [];
+  const rainChance = Math.round(data.daily.precipitation_probability_max?.[0] || 0);
+  const rainAmount = data.daily.precipitation_sum?.[0] || 0;
+  const chance = rainChance ? ` (${rainChance}%)` : '';
+  if (thunderCodes.has(dailyCode) || hourlyCodes.some(code => thunderCodes.has(code))) return `Thunderstorms possible${chance}`;
+  if (rainCodes.has(dailyCode) || hourlyCodes.some(code => rainCodes.has(code)) || rainAmount > 0) return `Rain possible${chance}`;
+  return weatherCodes[data.current.weather_code] ?? 'Current weather';
+}
+
 document.querySelector('#settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 async function searchWeather() {
@@ -64,13 +85,21 @@ async function loadWeather(settings) {
     });
     if (!result?.ok) throw new Error(result?.error || 'Weather is unavailable');
     const data = result.data;
-    document.querySelector('#temperature').textContent = `${Math.round(data.current.temperature_2m)}${data.current_units.temperature_2m}`;
-    document.querySelector('#condition').textContent = weatherCodes[data.current.weather_code] ?? 'Current weather';
+    const unit = data.current_units.temperature_2m;
+    const high = data.daily?.temperature_2m_max?.[0];
+    const temperatureText = dualTemperature(data.current.temperature_2m, unit);
+    const conditionText = dailySummary(data);
+    const highText = Number.isFinite(high) ? `High ${dualTemperature(high, unit)}` : '';
+
+    document.querySelector('#temperature').textContent = temperatureText;
+    document.querySelector('#condition').textContent = conditionText;
+    document.querySelector('#high').textContent = highText;
     document.querySelector('#location').textContent = settings.locationName;
     weather.hidden = false;
   } catch (error) {
     console.warn(error);
     document.querySelector('#condition').textContent = 'Weather unavailable';
+    document.querySelector('#high').textContent = '';
     document.querySelector('#location').textContent = 'Open settings to try again';
     weather.hidden = false;
   }

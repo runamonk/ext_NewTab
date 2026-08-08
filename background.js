@@ -9,7 +9,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     latitude: message.latitude,
     longitude: message.longitude,
     current: 'temperature_2m,weather_code',
-    temperature_unit: unit
+    hourly: 'weather_code,precipitation_probability',
+    daily: 'weather_code,temperature_2m_max,precipitation_probability_max,precipitation_sum',
+    temperature_unit: unit,
+    forecast_days: '1',
+    timezone: 'auto'
   });
 
   fetch(url)
