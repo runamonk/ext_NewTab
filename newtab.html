@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Tab</title>
+    <link rel="stylesheet" href="newtab.css">
+  </head>
+  <body>
+    <div class="top-controls">
+      <button id="settings" class="settings" type="button" aria-label="Open settings" title="Settings">⚙</button>
+      <main id="weather" class="weather" hidden aria-live="polite" role="link" tabindex="0" title="Search for local weather">
+        <span id="temperature" class="temperature"></span>
+        <span id="condition"></span>
+        <span id="location" class="location"></span>
+      </main>
+    </div>
+    <script src="newtab.js"></script>
+  </body>
+</html>
