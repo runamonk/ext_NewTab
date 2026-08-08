@@ -29,6 +29,7 @@ body {
   border-radius: 14px;
   background: rgb(0 0 0 / 38%);
   color: white;
+  white-space: nowrap;
   text-shadow: 0 1px 3px rgb(0 0 0 / 45%);
   backdrop-filter: blur(10px);
   cursor: pointer;
@@ -41,6 +42,9 @@ body {
 .weather[hidden] { display: none; }
 
 .temperature { font-size: 1rem; font-weight: 650; line-height: 1; }
+.detail { white-space: nowrap; }
+.detail::before { margin-right: 8px; content: '·'; }
+.detail:empty { display: none; }
 .location { opacity: .72; font-size: .8rem; }
 .location::before { margin-right: 8px; content: '·'; }
 

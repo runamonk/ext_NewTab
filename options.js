@@ -91,6 +91,8 @@ testWeatherButton.addEventListener('click', async () => {
     const location = [place.name, place.admin1, place.country_code].filter(Boolean).join(', ');
     const temperature = Math.round(data.current.temperature_2m);
     const unit = data.current_units.temperature_2m;
+    const otherTemperature = unit === '°F' ? Math.round((temperature - 32) * 5 / 9) : Math.round(temperature * 9 / 5 + 32);
+    const otherUnit = unit === '°F' ? '°C' : '°F';
     testedLocation = { query, place };
     await chrome.storage.local.set({
       weatherEnabled: weatherEnabled.checked,
@@ -100,7 +102,7 @@ testWeatherButton.addEventListener('click', async () => {
       latitude: place.latitude,
       longitude: place.longitude
     });
-    weatherTestResult.textContent = `Found ${location} · ${temperature}${unit} · Ready on new tabs`;
+    weatherTestResult.textContent = `Found ${location} · ${temperature}${unit} / ${otherTemperature}${otherUnit} · Ready on new tabs`;
   } catch (error) {
     weatherTestResult.textContent = error.message;
     weatherTestResult.classList.add('error');
