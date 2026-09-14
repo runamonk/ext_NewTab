@@ -34,7 +34,12 @@ function imageOperation(mode, value) {
 
 function showPreview(blob) {
   preview.style.backgroundImage = blob ? `url("${URL.createObjectURL(blob)}")` : '';
-  preview.innerHTML = blob ? '' : '<span>No image</span>';
+  preview.replaceChildren();
+  if (!blob) {
+    const placeholder = document.createElement('span');
+    placeholder.textContent = 'No image';
+    preview.append(placeholder);
+  }
 }
 
 weatherEnabled.addEventListener('change', () => weatherFields.classList.toggle('disabled', !weatherEnabled.checked));
@@ -52,6 +57,7 @@ removeImage.addEventListener('click', () => {
 });
 
 async function geocode(place) {
+  await NewTabWeatherConsent.check();
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.search = new URLSearchParams({ name: place, count: 1, language: 'en', format: 'json' });
   const response = await fetch(url);
@@ -62,7 +68,7 @@ async function geocode(place) {
 }
 
 async function testWeather(place, temperature) {
-  const result = await chrome.runtime.sendMessage({
+  const result = await NewTabExtension.runtime.sendMessage({
     type: 'get-weather',
     latitude: place.latitude,
     longitude: place.longitude,
@@ -86,6 +92,7 @@ testWeatherButton.addEventListener('click', async () => {
   testWeatherButton.textContent = 'Testing…';
   weatherTestResult.textContent = 'Looking up location…';
   try {
+    await NewTabWeatherConsent.request();
     const place = await geocode(query);
     const data = await testWeather(place, temperatureUnit.value);
     const location = [place.name, place.admin1, place.country_code].filter(Boolean).join(', ');
@@ -94,7 +101,7 @@ testWeatherButton.addEventListener('click', async () => {
     const otherTemperature = unit === '°F' ? Math.round((temperature - 32) * 5 / 9) : Math.round(temperature * 9 / 5 + 32);
     const otherUnit = unit === '°F' ? '°C' : '°F';
     testedLocation = { query, place };
-    await chrome.storage.local.set({
+    await NewTabExtension.storage.local.set({
       weatherEnabled: weatherEnabled.checked,
       temperatureUnit: temperatureUnit.value,
       locationName: [place.name, place.country_code].filter(Boolean).join(', '),
@@ -119,6 +126,7 @@ form.addEventListener('submit', async event => {
     const settings = { weatherEnabled: weatherEnabled.checked, temperatureUnit: temperatureUnit.value };
     if (weatherEnabled.checked) {
       if (!city.value.trim()) throw new Error('Enter a city to show weather.');
+      await NewTabWeatherConsent.request();
       const query = city.value.trim();
       const place = testedLocation?.query === query ? testedLocation.place : await geocode(query);
       settings.locationName = [place.name, place.country_code].filter(Boolean).join(', ');
@@ -127,7 +135,7 @@ form.addEventListener('submit', async event => {
       settings.longitude = place.longitude;
       await testWeather(place, temperatureUnit.value);
     }
-    await chrome.storage.local.set(settings);
+    await NewTabExtension.storage.local.set(settings);
     if (selectedImage) await imageOperation('put', selectedImage);
     else if (shouldRemoveImage) await imageOperation('delete');
     status.textContent = 'Saved';
@@ -138,7 +146,7 @@ form.addEventListener('submit', async event => {
 });
 
 async function restore() {
-  const settings = await chrome.storage.local.get({ weatherEnabled: false, temperatureUnit: 'celsius', locationQuery: '' });
+  const settings = await NewTabExtension.storage.local.get({ weatherEnabled: false, temperatureUnit: 'celsius', locationQuery: '' });
   weatherEnabled.checked = settings.weatherEnabled;
   temperatureUnit.value = settings.temperatureUnit;
   city.value = settings.locationQuery;

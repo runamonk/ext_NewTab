@@ -1,0 +1,18 @@
+{
+  "background": {
+    "scripts": ["extension-api.js", "background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{0d869df7-2465-4a40-9e12-b5f20d26a87e}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"],
+        "optional": ["locationInfo"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

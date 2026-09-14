@@ -1,6 +1,9 @@
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+// Chromium uses a worker; Firefox loads the helper through its manifest.
+if (typeof importScripts === 'function') importScripts('extension-api.js');
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+NewTabExtension.action.onClicked.addListener(() => NewTabExtension.runtime.openOptionsPage());
+
+NewTabExtension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type !== 'get-weather') return false;
 
   const unit = message.temperatureUnit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
@@ -16,7 +19,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     timezone: 'auto'
   });
 
-  fetch(url)
+  NewTabWeatherConsent.check()
+    .then(() => fetch(url))
     .then(response => {
       if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
       return response.json();
