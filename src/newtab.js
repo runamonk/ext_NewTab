@@ -30,13 +30,13 @@ function dailySummary(data) {
   return weatherCodes[data.current.weather_code] ?? 'Current weather';
 }
 
-document.querySelector('#settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+document.querySelector('#settings').addEventListener('click', () => NewTabExtension.runtime.openOptionsPage());
 
 async function searchWeather() {
-  const settings = await chrome.storage.local.get({ locationQuery: '', locationName: '' });
+  const settings = await NewTabExtension.storage.local.get({ locationQuery: '', locationName: '' });
   const location = settings.locationQuery || settings.locationName;
   if (location) {
-    await chrome.search.query({ text: `weather in ${location}`, disposition: 'CURRENT_TAB' });
+    await NewTabExtension.search.query({ text: `weather in ${location}`, disposition: 'CURRENT_TAB' });
   }
 }
 
@@ -77,7 +77,7 @@ async function loadWeather(settings) {
   }
 
   try {
-    const result = await chrome.runtime.sendMessage({
+    const result = await NewTabExtension.runtime.sendMessage({
       type: 'get-weather',
       latitude: settings.latitude,
       longitude: settings.longitude,
@@ -105,7 +105,7 @@ async function loadWeather(settings) {
   }
 }
 
-chrome.storage.local.get({
+NewTabExtension.storage.local.get({
   weatherEnabled: false,
   temperatureUnit: 'celsius',
   locationName: '',
