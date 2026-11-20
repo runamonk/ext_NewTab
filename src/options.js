@@ -3,6 +3,8 @@ const weatherEnabled = document.querySelector('#weather-enabled');
 const weatherFields = document.querySelector('#weather-fields');
 const city = document.querySelector('#city');
 const temperatureUnit = document.querySelector('#temperature-unit');
+const weatherStyle = document.querySelector('#weather-style');
+const weatherDetail = document.querySelector('#weather-detail');
 const testWeatherButton = document.querySelector('#test-weather');
 const weatherTestResult = document.querySelector('#weather-test-result');
 const imageInput = document.querySelector('#background-image');
@@ -123,7 +125,12 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   status.textContent = 'Saving…';
   try {
-    const settings = { weatherEnabled: weatherEnabled.checked, temperatureUnit: temperatureUnit.value };
+    const settings = {
+      weatherEnabled: weatherEnabled.checked,
+      temperatureUnit: temperatureUnit.value,
+      weatherStyle: weatherStyle.value,
+      weatherDetail: weatherDetail.value
+    };
     if (weatherEnabled.checked) {
       if (!city.value.trim()) throw new Error('Enter a city to show weather.');
       await NewTabWeatherConsent.request();
@@ -146,9 +153,17 @@ form.addEventListener('submit', async event => {
 });
 
 async function restore() {
-  const settings = await NewTabExtension.storage.local.get({ weatherEnabled: false, temperatureUnit: 'celsius', locationQuery: '' });
+  const settings = await NewTabExtension.storage.local.get({
+    weatherEnabled: false,
+    temperatureUnit: 'celsius',
+    weatherStyle: 'pill',
+    weatherDetail: 'standard',
+    locationQuery: ''
+  });
   weatherEnabled.checked = settings.weatherEnabled;
   temperatureUnit.value = settings.temperatureUnit;
+  weatherStyle.value = settings.weatherStyle;
+  weatherDetail.value = settings.weatherDetail;
   city.value = settings.locationQuery;
   weatherFields.classList.toggle('disabled', !weatherEnabled.checked);
   showPreview(await imageOperation('get'));

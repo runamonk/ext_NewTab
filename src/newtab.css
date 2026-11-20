@@ -39,14 +39,40 @@ body {
 .weather:hover, .weather:focus-visible { background: rgb(0 0 0 / 55%); }
 .weather:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
-.weather[hidden] { display: none; }
+.weather[hidden] { display: none !important; }
 
+.weather > :empty { display: none; }
+.icon { line-height: 1; text-shadow: none; }
 .temperature { font-size: 1rem; font-weight: 650; line-height: 1; }
+.temp-alt::before { margin: 0 4px; content: '/'; }
 .detail { white-space: nowrap; }
 .detail::before { margin-right: 8px; content: '·'; }
 .detail:empty { display: none; }
 .location { opacity: .72; font-size: .8rem; }
 .location::before { margin-right: 8px; content: '·'; }
+
+/* Card: big temperature, stacked details, icon on the right */
+.weather.style-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: 20px;
+  min-width: 210px;
+  padding: 16px 20px;
+  border-radius: 20px;
+}
+.style-card > * { grid-column: 1; }
+.style-card .icon { grid-row: 1 / span 2; grid-column: 2; font-size: 2.6rem; }
+.style-card .temperature { display: flex; align-items: baseline; gap: 8px; font-size: 3rem; font-weight: 300; }
+.style-card .temp-alt { font-size: 1rem; font-weight: 500; opacity: .75; }
+.style-card .temp-alt::before, .style-card .detail::before, .style-card .location::before { content: none; }
+.style-card .condition { margin-top: 8px; }
+.style-card .detail { font-size: .8rem; opacity: .8; }
+.style-card .location { margin-top: 4px; }
+
+/* Minimal: just text over the background */
+.weather.style-minimal { padding: 4px 0; background: none; backdrop-filter: none; }
+.weather.style-minimal:hover, .weather.style-minimal:focus-visible { background: none; opacity: .85; }
 
 .settings {
   flex: 0 0 38px;
