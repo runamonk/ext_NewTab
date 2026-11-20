@@ -12,10 +12,25 @@ const weatherCodes = {
 const thunderCodes = new Set([95, 96, 99]);
 const rainCodes = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
 
-function dualTemperature(value, unit) {
+function bothTemperatures(value, unit) {
   const isFahrenheit = unit === '°F';
   const otherValue = isFahrenheit ? (value - 32) * 5 / 9 : value * 9 / 5 + 32;
-  return `${Math.round(value)}${unit} / ${Math.round(otherValue)}${isFahrenheit ? '°C' : '°F'}`;
+  return [`${Math.round(value)}${unit}`, `${Math.round(otherValue)}${isFahrenheit ? '°C' : '°F'}`];
+}
+
+function dualTemperature(value, unit) {
+  return bothTemperatures(value, unit).join(' / ');
+}
+
+function weatherIcon(code, isDay) {
+  if (code <= 1) return isDay === 0 ? '🌙' : '☀️';
+  if (code === 2) return isDay === 0 ? '☁️' : '⛅';
+  if (code === 3) return '☁️';
+  if (code === 45 || code === 48) return '🌫️';
+  if (thunderCodes.has(code)) return '⛈️';
+  if (rainCodes.has(code)) return '🌧️';
+  if (weatherCodes[code]) return '🌨️';
+  return '';
 }
 
 function dailySummary(data) {
@@ -70,6 +85,7 @@ function openImageDb() {
 async function loadWeather(settings) {
   if (!settings.weatherEnabled) return;
   const weather = document.querySelector('#weather');
+  weather.classList.add(`style-${settings.weatherStyle}`);
   if (settings.latitude == null || settings.longitude == null) {
     document.querySelector('#condition').textContent = 'Choose a location in settings';
     weather.hidden = false;
@@ -87,14 +103,26 @@ async function loadWeather(settings) {
     const data = result.data;
     const unit = data.current_units.temperature_2m;
     const high = data.daily?.temperature_2m_max?.[0];
-    const temperatureText = dualTemperature(data.current.temperature_2m, unit);
-    const conditionText = dailySummary(data);
-    const highText = Number.isFinite(high) ? `High ${dualTemperature(high, unit)}` : '';
+    const low = data.daily?.temperature_2m_min?.[0];
+    const feels = data.current.apparent_temperature;
+    const detail = settings.weatherDetail;
+    const showStandard = detail !== 'compact';
+    const showDetailed = detail === 'detailed';
+    const [mainTemp, altTemp] = bothTemperatures(data.current.temperature_2m, unit);
 
-    document.querySelector('#temperature').textContent = temperatureText;
-    document.querySelector('#condition').textContent = conditionText;
-    document.querySelector('#high').textContent = highText;
-    document.querySelector('#location').textContent = settings.locationName;
+    const main = document.createElement('span');
+    main.className = 'temp-main';
+    main.textContent = mainTemp;
+    const alt = document.createElement('span');
+    alt.className = 'temp-alt';
+    alt.textContent = altTemp;
+    document.querySelector('#temperature').replaceChildren(main, alt);
+    document.querySelector('#icon').textContent = weatherIcon(data.current.weather_code, data.current.is_day);
+    document.querySelector('#condition').textContent = showStandard ? dailySummary(data) : '';
+    document.querySelector('#high').textContent = showStandard && Number.isFinite(high) ? `High ${dualTemperature(high, unit)}` : '';
+    document.querySelector('#low').textContent = showDetailed && Number.isFinite(low) ? `Low ${dualTemperature(low, unit)}` : '';
+    document.querySelector('#feels').textContent = showDetailed && Number.isFinite(feels) ? `Feels like ${dualTemperature(feels, unit)}` : '';
+    document.querySelector('#location').textContent = showStandard ? settings.locationName : '';
     weather.hidden = false;
   } catch (error) {
     console.warn(error);
@@ -108,6 +136,8 @@ async function loadWeather(settings) {
 NewTabExtension.storage.local.get({
   weatherEnabled: false,
   temperatureUnit: 'celsius',
+  weatherStyle: 'pill',
+  weatherDetail: 'standard',
   locationName: '',
   latitude: null,
   longitude: null

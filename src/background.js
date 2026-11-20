@@ -11,9 +11,9 @@ NewTabExtension.runtime.onMessage.addListener((message, _sender, sendResponse) =
   url.search = new URLSearchParams({
     latitude: message.latitude,
     longitude: message.longitude,
-    current: 'temperature_2m,weather_code',
+    current: 'temperature_2m,apparent_temperature,weather_code,is_day',
     hourly: 'weather_code,precipitation_probability',
-    daily: 'weather_code,temperature_2m_max,precipitation_probability_max,precipitation_sum',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum',
     temperature_unit: unit,
     forecast_days: '1',
     timezone: 'auto'
